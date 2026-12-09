@@ -100,6 +100,9 @@ if ( ! class_exists( 'Wbte_Ema_Banner' ) ) {
          */
         public function wbte_ema_banner_analytics_page_dismiss() {
             check_ajax_referer('wbte_ema_banner_nonce', 'nonce');
+            if ( ! current_user_can( 'manage_woocommerce' ) ) {
+                wp_send_json_error( null, 403 );
+            }
             update_option($this->dismiss_option, true);
             wp_send_json_success();
         }

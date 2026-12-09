@@ -111,6 +111,9 @@ class WT_CRP_Survey_Request
     public function process_user_action()
     {
         check_ajax_referer($this->plugin_prefix);
+        if ( ! current_user_can( 'manage_woocommerce' ) ) {
+            wp_die( -1, 403 );
+        }
         $nonce = (isset($_REQUEST['_wpnonce']) ? sanitize_text_field(wp_unslash($_REQUEST['_wpnonce'])) : '');
 
         if("" !== $nonce && wp_verify_nonce($nonce, $this->plugin_prefix)) {

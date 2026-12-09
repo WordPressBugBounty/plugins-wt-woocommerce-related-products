@@ -44,7 +44,12 @@ class Custom_Related_Products_Admin {
 	 * @since    1.0.0
 	 */
 	public function enqueue_styles() {
-		wp_enqueue_style( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'css/custom-related-products-admin.css', array( 'wc-admin-layout' ), $this->version, 'all' );
+		$screen = get_current_screen();
+		if ( ! $screen || ! in_array( $screen->id, array( $this->plugin_screen_hook_suffix, 'product' ), true ) ) {
+			return;
+		}
+
+		wp_enqueue_style( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'css/custom-related-products-admin.css', array(), $this->version, 'all' );
 
 		if ( $this->is_other_solutions_tab() ) {
 			wp_enqueue_style( 'wt-crp-other-solutions', plugin_dir_url( __FILE__ ) . 'css/wt-crp-other-solutions.css',array( 'dashicons' ), $this->version,'all' );
@@ -121,6 +126,7 @@ class Custom_Related_Products_Admin {
 		}
 		?>
 		<div class="wt_crp_options_group">
+			<input type="hidden" name="crp_related_fields_present" value="1">
 			<div class="wt_crp_options_heading"><b><?php esc_html_e( 'Custom related product settings:', 'wt-woocommerce-related-products' ); ?></b> <?php esc_html_e( 'Related products for this item will be shown based on the selection made below.', 'wt-woocommerce-related-products' ); ?></div>
 			
 			<!-- Categories Start -->
@@ -360,6 +366,11 @@ class Custom_Related_Products_Admin {
 		global $woocommerce;
 
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce verification is already done in the parent function.
+
+		// Empty multi-selects are not posted, so the marker tells "cleared by the user" apart from "panel not submitted".
+		if ( ! current_user_can( 'manage_woocommerce' ) || ! isset( $_POST['crp_related_fields_present'] ) ) {
+			return;
+		}
 
 		if ( isset( $_POST['crp_related_ids'] ) && current_user_can( 'manage_woocommerce' ) ) {
 			$custom_related_ids = ( isset( $_POST['crp_related_ids'] ) && is_array( $_POST['crp_related_ids'] ) ) ? array_map( 'absint', wp_unslash( $_POST['crp_related_ids'] ) ) : array();
@@ -1526,7 +1537,6 @@ class Custom_Related_Products_Admin {
 				}
 				function add_disable_mode_restrictions() {
 					jQuery('.crp-tr-field th label,.crp-tr-field fieldset, .crp-banner, .wt-crp-info').addClass("crp-disallow").prop('disabled', true);
-					jQuery('.crp_related_by_search').prop('disabled', true);
 					jQuery('.wt-crp-advanced-settings-toggle, .wt-crp-widget-settings-toggle').addClass("crp-toggle-disallow");
 				}
 				function remove_disable_mode_restrictions() {
@@ -1535,12 +1545,10 @@ class Custom_Related_Products_Admin {
 				}
 				function add_default_mode_restrictions() {
 					jQuery('.mode-default-disallow th label,.mode-default-disallow fieldset, .crp-banner, .wt-crp-info').addClass("crp-disallow").prop('disabled', true);
-					jQuery('.crp_related_by_search').prop('disabled', true);
 					jQuery('.wt-crp-advanced-settings-toggle').addClass("crp-toggle-disallow");
 				}
 				function remove_default_mode_restrictions() {
 					jQuery('.mode-default-disallow .crp-disallow, .crp-banner, .wt-crp-info').removeClass("crp-disallow").prop('disabled', false);
-					jQuery('.crp_related_by_search').prop('disabled', false);
 				}
 				
 				jQuery('input[name="custom_related_products_working_mode"]').on('change', function() {
@@ -1550,14 +1558,13 @@ class Custom_Related_Products_Admin {
 				jQuery('form').submit(function(e) {                   
 					jQuery('.mode-default-disallow .crp-disallow').prop('disabled', false);
 					jQuery('.crp-tr-field .crp-disallow').prop('disabled', false);
-					jQuery('.crp_related_by_search').prop('disabled', false);
 				});
 
-				if( jQuery('#custom_related_products_overide_theme_rp').is(":checked") ) {
-					jQuery('.crp-overide-theme .crp-alert').hide();
-				}else {
-					jQuery('.crp-overide-theme .crp-alert').show();
+				function toggle_overide_theme_alert() {
+					jQuery('.crp-overide-theme .crp-alert').toggle( ! jQuery('#custom_related_products_overide_theme_rp').is(":checked") );
 				}
+				toggle_overide_theme_alert();
+				jQuery('#custom_related_products_overide_theme_rp').on('change', toggle_overide_theme_alert);
 				if( jQuery('#custom_related_products_slider').is(":checked") ) {
 					jQuery('.wt-slider-mode').show();
 					jQuery('.wt-with-slider').show();
@@ -1604,17 +1611,6 @@ class Custom_Related_Products_Admin {
 				} else {
 					jQuery('.wt-gloablly-relate').hide();
 				}
-				
-				var sub_cat_check = jQuery('.crp-related-by #custom_related_products_category');               
-				sub_cat_check.on('click', function() {
-					var is_checked = sub_cat_check.is(":checked");
-					if(is_checked) {
-						jQuery(".crp-sub-cat").show();   
-					} else {
-						jQuery(".crp-sub-cat").hide();
-					}
-				});
-				
 				jQuery("#custom_related_products_slider_type").on('change', function() {
 					var opt = jQuery("#custom_related_products_slider_type :selected").val();
 					if(opt == 'bx'){

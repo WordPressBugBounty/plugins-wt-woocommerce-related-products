@@ -56,37 +56,35 @@ class Custom_Related_Products_Public {
      *
      * @since    1.0.0
      */
-    public function enqueue_styles() {
-        wp_enqueue_style($this->plugin_name, plugin_dir_url(__FILE__) . 'css/custom-related-products-public.css', array(), $this->version, 'all');
-        $slider_state = get_option('custom_related_products_slider', 'enable');
-        if ('enable' == $slider_state) {
-            wp_enqueue_style('carousel-css', plugin_dir_url(__FILE__) . 'css/owl.carousel.min.css', array(), $this->version, 'all');
-            wp_enqueue_style('carousel-theme-css', plugin_dir_url(__FILE__) . 'css/owl.theme.default.min.css', array(), $this->version, 'all');
-            //wp_enqueue_style('bxslider-css', plugin_dir_url(__FILE__) . 'css/jquery.bxslider.min.css', array(), $this->version, 'all');
-            //wp_enqueue_style('swiper-css', plugin_dir_url(__FILE__) . 'css/swiper.min.css', array(), $this->version, 'all');
-        }
-    }
+	public function enqueue_styles() {
+		wp_enqueue_style( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'css/custom-related-products-public.css', array(), $this->version, 'all' );
+		$slider_state = get_option( 'custom_related_products_slider', 'enable' );
+		if ( 'enable' === $slider_state ) {
+			wp_enqueue_style( 'carousel-css', plugin_dir_url( __FILE__ ) . 'css/owl.carousel.min.css', array(), $this->version, 'all' );
+			wp_enqueue_style( 'carousel-theme-css', plugin_dir_url( __FILE__ ) . 'css/owl.theme.default.min.css', array(), $this->version, 'all' );
+		}
+	}
 
-    /**
-     * Register the JavaScript for the public-facing side of the site.
-     *
-     * @since    1.0.0
-     */
-    public function enqueue_scripts() {
-        wp_enqueue_script($this->plugin_name, plugin_dir_url(__FILE__) . 'js/custom-related-products-public.js', array('jquery'), $this->version, false);
-		$slider_state	 = get_option( 'custom_related_products_slider','enable' );
-		if('enable' == $slider_state){
-            wp_enqueue_script('wt-owl-js', plugin_dir_url(__FILE__) . 'js/wt_owl_carousel.js', array('jquery'), $this->version, false);	
-        }
-    }
+	/**
+	 * Register the JavaScript for the public-facing side of the site.
+	 *
+	 * @since    1.0.0
+	 */
+	public function enqueue_scripts() {
+		wp_enqueue_script( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'js/custom-related-products-public.js', array( 'jquery' ), $this->version, false );
+		$slider_state = get_option( 'custom_related_products_slider', 'enable' );
+		if ( 'enable' === $slider_state ) {
+			wp_enqueue_script( 'wt-owl-js', plugin_dir_url( __FILE__ ) . 'js/wt_owl_carousel.js', array( 'jquery' ), $this->version, false );
+		}
+	}
 
     public function crp_filter_related_products($args) {
         
         global $post;
         $related = get_post_meta($post->ID, '_crp_related_ids', true);
 
-        $related_categories_ids = get_post_meta($product_id, '_crp_related_product_cats', true);
-		$related_tags_ids = get_post_meta($product_id, '_crp_related_product_tags', true);
+        $related_categories_ids = get_post_meta($post->ID, '_crp_related_product_cats', true);
+		$related_tags_ids = get_post_meta($post->ID, '_crp_related_product_tags', true);
 
         $related = $this->get_product_category_ids($related_categories_ids,$related);
 		$related = $this->get_product_tag_ids($related_tags_ids,$related);

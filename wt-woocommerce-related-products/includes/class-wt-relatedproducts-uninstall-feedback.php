@@ -240,23 +240,29 @@ if (!class_exists('RelatedProducts_Uninstall_Feedback')) :
 
             global $wpdb;
 
-            if ( ! empty($_POST['_wpnonce']) && ! wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['_wpnonce'])), 'relatedproducts_submit_uninstall_reason')) {
-                wp_send_json_error();
+            if ( ! check_ajax_referer( 'relatedproducts_submit_uninstall_reason', '_wpnonce', false ) || ! current_user_can( 'activate_plugins' ) ) {
+                wp_send_json_error( null, 403 );
             }
 
-            if (!isset($_POST['reason_id'])) {
-                wp_send_json_error();
+            $reason_id = isset( $_POST['reason_id'] ) ? sanitize_text_field( wp_unslash( $_POST['reason_id'] ) ) : '';
+            // 'none' is what the deactivation modal sends when no reason is selected.
+            $allowed_reason_ids = array_merge( wp_list_pluck( $this->get_uninstall_reasons(), 'id' ), array( 'none' ) );
+            if ( ! in_array( $reason_id, $allowed_reason_ids, true ) ) {
+                wp_send_json_error( null, 400 );
             }
+
+            $reason_info = isset( $_POST['reason_info'] ) ? sanitize_textarea_field( wp_unslash( $_POST['reason_info'] ) ) : '';
+            $reason_info = function_exists( 'mb_substr' ) ? mb_substr( $reason_info, 0, 500 ) : substr( $reason_info, 0, 500 );
 
 
             $data = array(
-                'reason_id' => sanitize_text_field(wp_unslash($_POST['reason_id'])),
+                'reason_id' => $reason_id,
                 'plugin' => "relatedproducts",
                 'auth' => 'relatedproducts_uninstall_1234#',
                 'date' => gmdate("M d, Y h:i:s A"),
                 'url' => '',
                 'user_email' => '',
-                'reason_info' => isset($_REQUEST['reason_info']) ? sanitize_textarea_field(wp_unslash($_REQUEST['reason_info'])) : '',
+                'reason_info' => $reason_info,
                 'software' => isset($_SERVER['SERVER_SOFTWARE']) ?  sanitize_text_field(wp_unslash($_SERVER['SERVER_SOFTWARE'])) : '',
                 'php_version' => phpversion(),
                 'mysql_version' => $wpdb->db_version(),

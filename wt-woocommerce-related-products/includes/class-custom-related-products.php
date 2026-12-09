@@ -26,14 +26,14 @@ class Custom_Related_Products {
 	protected $VERSION;
 	protected $plugin_base_name;
 
-	const VERSION = '1.8.0';
+	const VERSION = '1.8.1';
 
 	public function __construct() {
 
 		$this->plugin_name		 = 'wt-woocommerce-related-products';
 		$this->plugin_base_name	 = WT_CRP_BASE_NAME;
 
-		$this->VERSION = '1.8.0';
+		$this->VERSION = '1.8.1';
 
 		$this->load_dependencies();
 		$this->set_locale();
@@ -258,8 +258,14 @@ class Custom_Related_Products {
 
 		$result = '';
 		if ( !empty( $atts[ 'product_id' ] ) ) {
-			$product_id = $atts[ 'product_id' ];
-			$post = get_post($product_id);
+			$product_id = absint( $atts[ 'product_id' ] );
+			$post = $product_id ? get_post($product_id) : null;
+			if ( $post && 'product' !== $post->post_type ) {
+				$post = null;
+			}
+			if ( $post && 'publish' !== $post->post_status && ! current_user_can( 'read_post', $post->ID ) ) {
+				$post = null;
+			}
 			if( $post ) {
 				$related_products = array();
 				$related = wc_get_related_products( $product_id );

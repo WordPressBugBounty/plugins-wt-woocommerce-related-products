@@ -4,10 +4,9 @@
  * Plugin Name:       Related Products - Create Upsells, Cross-sells, and Product Recommendations for WooCommerce
  * Plugin URI:        https://wordpress.org/plugins/wt-woocommerce-related-products/
  * Description:       Displays custom related products based on category, tag, attribute or product for your WooCommerce store.
- * Version:           1.8.0
+ * Version:           1.8.1
  * Requires at least: 6.0
- * Requires PHP:      7.0
- * Tested up to:      7.1
+ * Requires PHP:      7.4
  * Author:            WebToffee
  * Author URI:        https://www.webtoffee.com/
  * License:           GPLv3
@@ -50,7 +49,7 @@ if ( ! defined( 'WT_CRP_CROSS_PROMO_BANNER_VERSION' ) ) {
  * Start at version 1.0.0 and use SemVer - https://semver.org
  * Rename this for your plugin and update it as you release new versions.
  */
-define( 'WT_RELATED_PRODUCTS_VERSION', '1.8.0' );
+define( 'WT_RELATED_PRODUCTS_VERSION', '1.8.1' );
 
 /**
  *  @since 1.6.0
@@ -132,6 +131,14 @@ require plugin_dir_path( __FILE__ ) . 'includes/class-custom-related-products.ph
 require plugin_dir_path( __FILE__ ) . 'includes/class-wt-relatedproducts-uninstall-feedback.php';
 require plugin_dir_path( __FILE__ ) . 'includes/class-wt-security-helper.php';
 
+// Must be defined before the WooCommerce check below, which returns early when WooCommerce is inactive.
+if( !function_exists('wt_rp_disabled_notice') ) {
+	function wt_rp_disabled_notice() {
+		// translators: %s: WooCommerce plugin link
+		echo wp_kses_post('<div class="error"><p>' . sprintf( __( '<strong>Related Products</strong> requires WooCommerce to be active. You can download WooCommerce %s.', 'wt-woocommerce-related-products' ), '<a href="https://wordpress.org/plugins/woocommerce">' . esc_html__( 'here', 'wt-woocommerce-related-products' ) . '</a>' ) . '</p></div>');
+	}
+}
+
 /**
  * @since    1.4.8
  *
@@ -141,12 +148,6 @@ if ( ! in_array( 'woocommerce/woocommerce.php', apply_filters( 'active_plugins',
 		require_once ABSPATH . 'wp-admin/includes/plugin.php';
 		add_action( 'admin_notices', 'wt_rp_disabled_notice' );
 		return;
-}
-if( !function_exists('wt_rp_disabled_notice') ) {
-	function wt_rp_disabled_notice() {
-		// translators: %s: WooCommerce plugin link
-		echo wp_kses_post('<div class="error"><p>' . sprintf( __( '<strong>Related Products</strong> requires WooCommerce to be active. You can download WooCommerce %s.', 'wt-woocommerce-related-products' ), '<a href="https://wordpress.org/plugins/woocommerce">' . esc_html__( 'here', 'wt-woocommerce-related-products' ) . '</a>' ) . '</p></div>');
-	}
 }
 
 /**

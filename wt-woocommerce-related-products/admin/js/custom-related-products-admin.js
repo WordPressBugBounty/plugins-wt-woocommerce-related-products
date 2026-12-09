@@ -49,6 +49,9 @@
 			jQuery( '.wt-crp-advanced-settings-toggle , .wt-crp-widget-settings-toggle' ).on(
 				'click',
 				function () {
+					if ( $( this ).hasClass( 'crp-toggle-disallow' ) ) {
+						return;
+					}
 					var crpArrow = $( this ).find( '.wt-crp-arrow' );
 					var crpTable = $( this ).nextAll( 'table.form-table:first' );
 

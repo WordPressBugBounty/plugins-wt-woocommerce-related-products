@@ -220,6 +220,11 @@
 .wt-crp-widget-settings-toggle.crp-toggle-disallow {
 	color: #9c9c9c;
 }
+.crp-toggle-disallow,
+.crp-toggle-disallow b,
+.crp-toggle-disallow .wt-crp-arrow {
+	cursor: not-allowed !important;
+}
 .crp-tr-field.crp-child {
 	width: 300px;
 	position: relative;

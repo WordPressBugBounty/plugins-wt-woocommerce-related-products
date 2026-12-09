@@ -144,6 +144,9 @@ class WT_CRP_Review_Request
     public function process_user_action()
     {
         check_ajax_referer($this->plugin_prefix);
+        if ( ! current_user_can( 'manage_woocommerce' ) ) {
+            wp_die( -1, 403 );
+        }
         if (isset($_POST['wt_review_action_type'])) {
             $action_type = sanitize_text_field(wp_unslash($_POST['wt_review_action_type']));
 

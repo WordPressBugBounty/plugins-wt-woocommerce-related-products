@@ -1,3 +1,8 @@
+= 1.8.1 09-12-2026 =
+* [Compatibility] – Tested OK with WordPress 7.2
+* [Compatibility] – Tested OK with WooCommerce 11.3.1
+* [Tweak] – Performance improvement
+
 = 1.8.0 15-10-2026 =
 * [Compatibility] – Tested OK with WooCommerce 11.2.1
 
